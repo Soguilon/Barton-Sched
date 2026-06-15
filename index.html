@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Barton Schedule</title>
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+<style>
+:root{
+  --bg1:#08120d;
+  --bg2:#111827;
+  --glass:rgba(255,255,255,.08);
+  --text:#f8fafc;
+  --muted:#cbd5e1;
+  --cardBorder:rgba(255,255,255,.12);
+
+  --green:#22c55e;
+  --blue:#38bdf8;
+  --purple:#8b5cf6;
+  --yellow:#facc15;
+  --red:#fb7185;
+}
+
+body.light{
+  --bg1:#e0f2fe;
+  --bg2:#dcfce7;
+  --glass:rgba(255,255,255,.72);
+  --text:#111827;
+  --muted:#475569;
+}
+
+*{
+  margin:0;
+  padding:0;
+  box-sizing:border-box;
+}
+
+body{
+  font-family:Inter,Arial,sans-serif;
+  background:
+    radial-gradient(circle at top left,#14532d 0%,transparent 30%),
+    radial-gradient(circle at top right,#1d4ed8 0%,transparent 25%),
+    radial-gradient(circle at bottom right,#6d28d9 0%,transparent 25%),
+    linear-gradient(135deg,var(--bg1),var(--bg2));
+  color:var(--text);
+  min-height:100vh;
+}
+
+.container{
+  max-width:1100px;
+  margin:auto;
+  padding:20px;
+}
+
+.header{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:20px;
+  margin-bottom:25px;
+}
+
+.title{
+  font-size:32px;
+  font-weight:800;
+  background:linear-gradient(90deg,var(--green),var(--blue),var(--purple));
+  -webkit-background-clip:text;
+  -webkit-text-fill-color:transparent;
+}
+
+.subtitle{
+  margin-top:8px;
+  color:var(--muted);
+  font-size:14px;
+}
+
+.nav{
+  display:flex;
+  gap:10px;
+  flex-wrap:wrap;
+}
+
+button{
+  border:none;
+  padding:12px 16px;
+  border-radius:14px;
+  cursor:pointer;
+  font-weight:700;
+  color:white;
+  background:linear-gradient(135deg,var(--green),var(--blue));
+  transition:.25s;
+}
+
+button:hover{
+  transform:translateY(-2px) scale(1.03);
+}
+
+button.ghost{
+  background:var(--glass);
+  border:1px solid var(--cardBorder);
+  backdrop-filter:blur(16px);
+}
+
+.card{
+  background:var(--glass);
+  border:1px solid var(--cardBorder);
+  backdrop-filter:blur(18px);
+  border-radius:20px;
+  padding:18px;
+  margin-bottom:15px;
+  box-shadow:0 12px 35px rgba(0,0,0,.22);
+  transition:.25s;
+}
+
+.card:hover{
+  transform:translateY(-4px);
+}
+
+.card.current{
+  border:2px solid var(--green);
+  box-shadow:0 0 20px rgba(34,197,94,.35);
+}
+
+.card.completed{
+  opacity:.5;
+}
+
+.subject{
+  display:flex;
+  align-items:center;
+  gap:12px;
+  font-size:21px;
+  font-weight:700;
+}
+
+.subject i{
+  font-size:20px;
+}
+
+.details{
+  margin-top:10px;
+  color:var(--muted);
+  font-size:14px;
+}
+
+.timer{
+  margin-top:12px;
+  font-size:16px;
+  font-weight:700;
+}
+
+.week-grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(240px,1fr));
+  gap:16px;
+}
+
+.subject-tag{
+  display:inline-flex;
+  align-items:center;
+  gap:8px;
+  padding:8px 12px;
+  border-radius:12px;
+  margin-top:8px;
+  font-size:13px;
+  font-weight:600;
+}
+
+.science{background:rgba(56,189,248,.18);color:#7dd3fc;}
+.ap{background:rgba(34,197,94,.18);color:#86efac;}
+.values{background:rgba(250,204,21,.18);color:#fde047;}
+.filipino{background:rgba(251,113,133,.18);color:#fda4af;}
+.mapeh{background:rgba(139,92,246,.18);color:#c4b5fd;}
+.english{background:rgba(96,165,250,.18);color:#93c5fd;}
+.tle{background:rgba(20,184,166,.18);color:#5eead4;}
+.math{background:rgba(249,115,22,.18);color:#fdba74;}
+.ht{background:rgba(244,63,94,.18);color:#fda4af;}
+
+@media(max-width:768px){
+  .header{
+    flex-direction:column;
+    align-items:flex-start;
+  }
+
+  .title{
+    font-size:26px;
+  }
+
+  .subject{
+    font-size:18px;
+  }
+
+  button{
+    padding:10px 14px;
+  }
+}
+</style>
+</head>
+<body>
+
+<div class="container">
+
+<div class="header">
+  <div>
+    <div class="title">
+      <i class="fa-solid fa-calendar-check"></i> 7 - Barton Schedule
+    </div>
+    <div class="subtitle" id="today"></div>
+  </div>
+
+  <div class="nav">
+    <button class="ghost" onclick="prevDay()"><i class="fa-solid fa-chevron-left"></i></button>
+    <button class="ghost" onclick="toggleView()" id="viewBtn">
+      <i class="fa-solid fa-table"></i> Weekly
+    </button>
+    <button class="ghost" onclick="toggleMode()">
+      <i class="fa-solid fa-moon"></i>
+    </button>
+    <button class="ghost" onclick="nextDay()">
+      <i class="fa-solid fa-chevron-right"></i>
+    </button>
+  </div>
+</div>
+
+<div id="upcoming"></div>
+<div id="schedule"></div>
+
+</div>
+
+<script>
+const mondaySchedule = [
+  {subject:'Science',start:'06:00',end:'06:40',room:'201',prof:'Mrs. Jul Santos'},
+  {subject:'A. Panlipunan',start:'06:40',end:'07:20',room:'201',prof:'Mrs. Dungca'},
+  {subject:'Values Ed.',start:'07:20',end:'08:00',room:'201',prof:'Mrs. Marquez'},
+  {subject:'Filipino',start:'08:00',end:'08:40',room:'201',prof:'Mr. Mano'},
+  {subject:'MAPEH',start:'09:00',end:'09:40',room:'201',prof:'Mrs. Sanguyu'},
+  {subject:'English',start:'09:40',end:'10:20',room:'201',prof:'Mrs. Pineda'},
+  {subject:'TLE',start:'10:20',end:'11:00',room:'201',prof:'Mrs. Vitug'},
+  {subject:'Math',start:'11:00',end:'11:40',room:'201',prof:'Mr. Luna'}
+];
+
+const scheduleData = {
+  Monday:[...mondaySchedule],
+  Tuesday:[...mondaySchedule],
+  Wednesday:[
+    ...mondaySchedule,
+    {subject:'HT',start:'11:40',end:'12:00',room:'201',prof:'Mr. Luna'}
+  ],
+  Thursday:[
+    ...mondaySchedule,
+    {subject:'HT',start:'11:40',end:'12:00',room:'201',prof:'Mr. Luna'}
+  ],
+  Friday:[...mondaySchedule]
+};
+
+const subjectIcons={
+  "Science":"fa-flask",
+  "A. Panlipunan":"fa-earth-asia",
+  "Values Ed.":"fa-hand-holding-heart",
+  "Filipino":"fa-book-open",
+  "MAPEH":"fa-music",
+  "English":"fa-language",
+  "TLE":"fa-laptop-code",
+  "Math":"fa-calculator",
+  "HT":"fa-brain"
+};
+
+const subjectClass={
+  "Science":"science",
+  "A. Panlipunan":"ap",
+  "Values Ed.":"values",
+  "Filipino":"filipino",
+  "MAPEH":"mapeh",
+  "English":"english",
+  "TLE":"tle",
+  "Math":"math",
+  "HT":"ht"
+};
+
+let currentDate=new Date();
+let weekly=false;
+
+function format12(t){
+ let[h,m]=t.split(':');
+ h=Number(h);
+ const ampm=h>=12?'PM':'AM';
+ h=h%12||12;
+ return h+':'+m+' '+ampm;
+}
+
+function parseTime(t,d){
+ const [h,m]=t.split(':');
+ const x=new Date(d);
+ x.setHours(h,m,0,0);
+ return x;
+}
+
+function format(ms){
+ const s=Math.max(0,Math.floor(ms/1000));
+ const h=Math.floor(s/3600);
+ const m=Math.floor((s%3600)/60);
+ const sec=s%60;
+ return (h>0?h+':':'')+String(m).padStart(2,'0')+':'+String(sec).padStart(2,'0');
+}
+
+function renderSchedule(){
+ const dayName=currentDate.toLocaleDateString('en-US',{weekday:'long'});
+ document.getElementById('today').textContent=currentDate.toDateString();
+
+ const el=document.getElementById('schedule');
+ el.innerHTML='';
+ const now=new Date();
+ const classes=scheduleData[dayName]||[];
+
+ if(weekly){
+   const grid=document.createElement('div');
+   grid.className='week-grid';
+
+   Object.keys(scheduleData).forEach(day=>{
+     const col=document.createElement('div');
+     col.className='card';
+
+     col.innerHTML=`<div class="subject"><i class="fa-solid fa-calendar-day"></i> ${day}</div>`;
+
+     scheduleData[day].forEach(c=>{
+  col.innerHTML+=`
+  <div class="subject-tag ${subjectClass[c.subject]}">
+    <i class="fa-solid ${subjectIcons[c.subject]}"></i>
+    ${c.subject}
+    <span style="margin-left:auto;font-size:12px;opacity:.9;">
+      ${format12(c.start)} - ${format12(c.end)}
+    </span>
+  </div>`;
+});
+
+     grid.appendChild(col);
+   });
+
+   el.appendChild(grid);
+   renderUpcoming();
+   return;
+ }
+
+ classes.forEach(c=>{
+   const start=parseTime(c.start,currentDate);
+   const end=parseTime(c.end,currentDate);
+
+   const card=document.createElement('div');
+   card.className='card';
+
+   let status='';
+
+   if(now<start){
+     status='Starts in '+format(start-now);
+   }else if(now>=start&&now<end){
+     status='Ends in '+format(end-now);
+     card.classList.add('current');
+   }else{
+     status='Completed';
+     card.classList.add('completed');
+   }
+
+   card.innerHTML=`
+   <div class="subject">
+     <i class="fa-solid ${subjectIcons[c.subject]}"></i>
+     ${c.subject}
+   </div>
+
+   <div class="details">
+     <i class="fa-regular fa-clock"></i> ${format12(c.start)} - ${format12(c.end)}
+   </div>
+
+   <div class="details">
+     <i class="fa-solid fa-location-dot"></i> Room ${c.room}
+   </div>
+
+   <div class="details">
+     <i class="fa-solid fa-user"></i> ${c.prof}
+   </div>
+
+   <div class="timer">${status}</div>
+   `;
+
+   el.appendChild(card);
+ });
+
+ renderUpcoming();
+}
+
+function renderUpcoming(){
+ const up=document.getElementById('upcoming');
+ const now=new Date();
+ const dayName=currentDate.toLocaleDateString('en-US',{weekday:'long'});
+ const classes=scheduleData[dayName]||[];
+
+ const next=classes.find(c=>now<parseTime(c.start,currentDate));
+
+ if(next){
+   up.innerHTML=`
+   <div class="card">
+     <div class="subject">
+       <i class="fa-solid fa-bolt"></i> Upcoming
+     </div>
+     <div class="details">
+       <i class="fa-solid ${subjectIcons[next.subject]}"></i>
+       ${next.subject}
+     </div>
+     <div class="timer">
+       Starts in ${format(parseTime(next.start,currentDate)-now)}
+     </div>
+   </div>`;
+ } else {
+   up.innerHTML='';
+ }
+}
+
+function toggleMode(){
+ document.body.classList.toggle('light');
+}
+
+function toggleView(){
+ weekly=!weekly;
+ document.getElementById('viewBtn').innerHTML=
+ weekly?'<i class="fa-solid fa-list"></i> Daily':'<i class="fa-solid fa-table"></i> Weekly';
+ renderSchedule();
+}
+
+function prevDay(){
+ currentDate.setDate(currentDate.getDate()-1);
+ renderSchedule();
+}
+
+function nextDay(){
+ currentDate.setDate(currentDate.getDate()+1);
+ renderSchedule();
+}
+
+renderSchedule();
+setInterval(renderSchedule,1000);
+</script>
+
+</body>
+</html>
